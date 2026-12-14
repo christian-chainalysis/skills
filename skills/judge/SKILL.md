@@ -78,7 +78,9 @@ An empty result means the PRs are not linked, so follow the chain:
 
 Review the whole stack even if the user pointed at the middle. Order branches depth first. Review each PR against its own base (`gh pr diff <n>`) so each finding lands on the PR that introduced it.
 
-- **Each PR must stand alone.** Stacks merge bottom up, so the default branch holds each PR's state for a while. A bug a higher PR fixes is still a finding on the PR that introduced it. Add `Fixed later in #N`. When a bug is introduced in one PR but only reachable in a later one, file it on the PR that introduced it and add `Reachable from #N` with the branch to check out.
+- **A linked stack merges as one unit.** Judge the whole stack's end state. A bug that a higher PR in the same linked stack fixes is not a finding and does not count toward the verdict. List it under the introducing PR's `Fixed later in stack:` section, one line naming the bug and `#N`.
+- **An unlinked chain merges PR by PR**, so each PR must stand alone. The default branch holds each PR's state for a while. A bug a higher PR fixes is still a finding on the PR that introduced it. Add `Fixed later in #N`.
+- **Reachable later.** When a bug is introduced in one PR but only reachable in a later one, file it on the PR that introduced it and add `Reachable from #N` with the branch to check out.
 - **Bugs between PRs** go under the PR whose code must change. Add `Related: #N`.
 - **Check upward.** For every function, type, or data shape a lower PR changes, check how the PRs above use it.
 - **Unlinked chain.** If you walked the chain because GitHub had no stack, add one line after the verdict: `Not a GitHub stack. Link it: gh stack link <bottom> ... <top>`. A linked stack merges in one step with `gh stack merge <top>` or "Enqueue stack", even through a merge queue. Never tell the user a stack cannot merge as one unit.
@@ -170,6 +172,7 @@ Then only the sections that apply, each a label followed by `-` items. These nev
 
 - `Unverified:` the question the author must answer. Only when you smelled something real but could not build the failure path.
 - `Proof gaps:` each claim with no proof, and the proof that would settle it.
+- `Fixed later in stack:` linked stacks only. Bugs this PR adds that a higher PR in the stack fixes, one line each with `#N`. They matter only if someone splits the stack.
 - `Attacks tried:` security changes only. The attack that still works after the change, or, if none does, the attacks you tried, one line each. This is the only home for the Hunt step's security notes. Do not add sections such as "what held" or "still open after merge".
 - `Nits, safe to ignore:` three maximum, no fix code. Only what a coworker would actually comment on. Never go looking for these.
 - `Not checked:` what you could not reach. Never imply coverage you did not have.
@@ -197,7 +200,7 @@ NOT READY: 2 must fix
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-`Fixed later in #N` and `Related: #N` go on their own line after the fix, with a blank line before. End with one `Not checked:` and one local run offer for the whole stack.
+`Fixed later in #N` (unlinked chains only) and `Related: #N` go on their own line after the fix, with a blank line before. In a linked stack, `Fixed later in stack:` sits with the context sections after the findings. End with one `Not checked:` and one local run offer for the whole stack.
 
 ## Re-approve after a rebase
 

@@ -5,6 +5,7 @@ Newest first. Rerun `curl -fsSL christian-chainalysis.github.io/skills/install.s
 ## 2026-12-14
 
 - judge: runs in a fresh session and prints the commit it reviewed. A UI bug found only by reading code stays unverified until it is reproduced in a browser or Storybook. It checks the base branch before calling a file deleted, and checks the upstream service before proposing a status code change.
+- judge: in a linked GitHub stack, a bug that a later PR in the same stack fixes no longer blocks the earlier PR. It shows up as a note under "Fixed later in stack". Unlinked chains still review each PR on its own.
 
 ## 2026-11-18
 
