@@ -2,6 +2,10 @@
 
 Newest first. Rerun `curl -fsSL christian-chainalysis.github.io/skills/install.sh | sh` to get these.
 
+## 2026-12-14
+
+- judge: runs in a fresh session and prints the commit it reviewed. A UI bug found only by reading code stays unverified until it is reproduced in a browser or Storybook. It checks the base branch before calling a file deleted, and checks the upstream service before proposing a status code change.
+
 ## 2026-11-18
 
 - judge: when a rebase or stack merge clears your approvals, ask it to re-approve. It checks each PR's commits against the ones you approved, approves the unchanged ones right away, and reviews only what is new.

@@ -49,6 +49,8 @@ One pass. Stop reading once you have the fix. Keep each fix inside the diff's fo
 
 ## Resolve the target
 
+Run the review in a fresh session, not the one that wrote the code. If this session wrote it, tell the user to start a new session for the review.
+
 PRs, stacks, and CI results need the GitHub CLI. Before the first `gh` call, run `gh auth status`. If `gh` is missing, give the user `brew install gh` (other systems: https://cli.github.com). If they are not logged in, ask them to run `gh auth login` in their own terminal. Offer to run the install after a yes, then check again. If the user declines, review local branches and diffs with git alone, and list PR metadata and CI under `Not checked:`.
 
 `DEFAULT=$(git remote show origin | sed -n 's/.*HEAD branch: //p')`, then `git fetch origin` so every comparison uses the latest `origin/$DEFAULT`, not a stale local copy.
@@ -91,6 +93,9 @@ Review the whole stack even if the user pointed at the middle. Order branches de
 - Read the repo's `AGENTS.md` files (root and changed directories) and the docs they point at.
 - Read the PR's existing review comments, human and bot, so you do not repeat or contradict a settled point.
 - Before you report a finding about config, versioning, or a name (a font, a package, a changeset group), check the actual config file. A finding built on a wrong name is worse than no finding.
+- Before you propose a status code or error contract change, check what the upstream service actually returns. If you cannot check, the finding goes under `Unverified:`.
+- Before you call a test or file deleted or lost, check that it existed on the base branch (`git show "origin/${DEFAULT}:path"`).
+- A UI interaction bug found by reading code is unproven. It is a must fix only after you reproduce it in a browser or Storybook. Until then it goes under `Unverified:`.
 - Find the closest existing feature that solves the same kind of problem (another saved setting, API call, form). That is the precedent.
 - If the change touches a data shape, config, or public API, find everywhere that shape is produced or consumed.
 
@@ -132,7 +137,7 @@ If the user says yes:
 
 ## Output
 
-Terminal only. Do not post comments or edit files unless asked. Print one start line naming what you are reviewing, such as `Judging #431 to #433 (3 PRs).` Then read without narration and report once.
+Terminal only. Do not post comments or edit files unless asked. Print one start line naming what you are reviewing and the head SHA you reviewed, such as `Judging #431 to #433 (3 PRs) at a1b2c3d.` Then read without narration and report once.
 
 The reader decides from the verdict alone. Everything after the findings is context and never blocks merge. Write `Fails when:` as one concrete example in plain words: the input, then the wrong result.
 
