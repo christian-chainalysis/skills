@@ -23,14 +23,14 @@ Check up front. Before step 0, run the check for every row this run will need: s
 
 A fallback is never silent. In the final message, name what the user still has to do by hand, with exact file paths, and the one command that would have done it for them.
 
-| Tool | Check | Install or fix | Fallback |
-|---|---|---|---|
-| GitHub CLI | `gh --version` | `brew install gh` on macOS. Other systems: https://cli.github.com | None. This skill cannot push PRs without it. |
-| gh login | `gh auth status` | `gh auth login` in the user's terminal | None. |
-| git 2.38+ | `git --version` | `brew install git` on macOS | Single PRs work. Stacks need it. |
-| gh 2.103+ for screenshots | `gh pr edit --help \| grep -q -- --attach` | `brew upgrade gh` | Leave the images out of the body. Give the user the PR link and the image paths to drag into the description. |
-| gh stack | `gh stack --help` | `gh extension install github/gh-stack` | Build the stack without it. See Stacked PRs. |
-| Package manager | Matches the lockfile, for example `pnpm --version` | `corepack enable`, or the repo's README | None for checks. Do not push code that was not checked. |
+| Tool                      | Check                                              | Install or fix                                                    | Fallback                                                                                                      |
+| ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| GitHub CLI                | `gh --version`                                     | `brew install gh` on macOS. Other systems: https://cli.github.com | None. This skill cannot push PRs without it.                                                                  |
+| gh login                  | `gh auth status`                                   | `gh auth login` in the user's terminal                            | None.                                                                                                         |
+| git 2.38+                 | `git --version`                                    | `brew install git` on macOS                                       | Single PRs work. Stacks need it.                                                                              |
+| gh 2.103+ for screenshots | `gh pr edit --help \| grep -q -- --attach`         | `brew upgrade gh`                                                 | Leave the images out of the body. Give the user the PR link and the image paths to drag into the description. |
+| gh stack                  | `gh stack --help`                                  | `gh extension install github/gh-stack`                            | Build the stack without it. See Stacked PRs.                                                                  |
+| Package manager           | Matches the lockfile, for example `pnpm --version` | `corepack enable`, or the repo's README                           | None for checks. Do not push code that was not checked.                                                       |
 
 ## Workflow
 
@@ -58,8 +58,9 @@ Agent sessions often make changes directly on the default branch without branchi
 ### 1. Commit local changes
 
 - Run `git status` to check for uncommitted changes
-- If dirty, run `/commit` to stage and commit all changes first
-- If clean, still run format/lint checks and commit any resulting changes
+- Run the repo's format and lint fixers before staging. Find them in the repo's `AGENTS.md`, `README.md`, or scripts. A pre-commit hook does not count, because it only sees staged files.
+- Commit in logical groups, staged by name. Keep backend apart from frontend.
+- Messages: a conventional prefix (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `perf:`, `test:`, `style:`, `revert:`, scope allowed), then a short lowercase summary of what changed, such as `fix(nav): correct drawer z-index`. No agent attribution or Co-authored-by lines.
 
 ### 1b. Decide: one PR or a stack
 
@@ -73,7 +74,7 @@ Measure the diff with `git diff origin/$DEFAULT...HEAD --numstat`. Sort lines in
 
 Ignore lockfiles, generated files, and changesets entirely. Size rules use the code count only. Comments, tests, and stories stay in the PR with the code they belong to and never count toward its size.
 
-This skill measures. It never edits code to shrink a count. Cleanup is the refine skill's job.
+This skill measures. It never edits code to shrink a count. Cleanup is a judge finding, not this skill's job.
 
 Split along seams, not line counts. A stack makes sense when the diff has two or more parts that each:
 
@@ -193,6 +194,7 @@ If any check fails, fix the issue, commit the fix, and re-run.
 ### 7. Create the PR
 
 - Analyze commits on this branch vs main: `git log main..HEAD --oneline`
+- If a `jira` skill is installed and it covers this repo, run its "PR without a ticket" branch first. It finds or files the ticket and sets the key in the title and body.
 - Gather proof as in Proof below, before you write the body.
 - Run `gh pr create` with title and body
 
@@ -200,14 +202,14 @@ If any check fails, fix the issue, commit the fix, and re-run.
 
 Every PR body has a `Proof:` section. Proof is something a reviewer can see without running the code, and it shows the PR does what its title claims. Match the proof to the claim:
 
-| The PR claims | Proof |
-|---|---|
-| A UI change | Before and after screenshots, as in Screenshots below. For an interaction, such as a drag or an animation, add a short video. Playwright's `recordVideo` option makes one. |
-| A bug fix | The repro on the default branch showing the bug, then the same repro on this branch showing it gone. Paste the command and the output lines that differ. A test that fails on the default branch and passes here counts. |
-| Faster or smaller | Before and after numbers from the same command on the same machine, with the command. |
-| New behavior with no UI | The command, request, or script that runs it end to end, and its output. |
-| A refactor with no behavior change | The checks that cover the moved code. For UI, before and after screenshots that match. |
-| Docs, config, or CI only | One line on what you checked, such as the CI run that used the new config. |
+| The PR claims                      | Proof                                                                                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A UI change                        | Before and after screenshots, as in Screenshots below. For an interaction, such as a drag or an animation, add a short video. Playwright's `recordVideo` option makes one.                                               |
+| A bug fix                          | The repro on the default branch showing the bug, then the same repro on this branch showing it gone. Paste the command and the output lines that differ. A test that fails on the default branch and passes here counts. |
+| Faster or smaller                  | Before and after numbers from the same command on the same machine, with the command.                                                                                                                                    |
+| New behavior with no UI            | The command, request, or script that runs it end to end, and its output.                                                                                                                                                 |
+| A refactor with no behavior change | The checks that cover the moved code. For UI, before and after screenshots that match.                                                                                                                                   |
+| Docs, config, or CI only           | One line on what you checked, such as the CI run that used the new config.                                                                                                                                               |
 
 These show the code builds, not that it works: "tests pass", "typechecks", "CI is green", "should work", "I reviewed the code". Put them next to real proof, never in place of it.
 
@@ -244,7 +246,7 @@ Name branches `<topic>/<n>-<slug>`, for example `billing-export/1-schema`.
 1. Save the current tip: `ORIG=$(git rev-parse HEAD)`. The original branch stays untouched and holds the full work as a backup.
 2. `git fetch origin`, then `git checkout -b <topic>/1-<slug>` and `git reset origin/$DEFAULT`. The branch now sits on the default branch, with all changes uncommitted in the working tree.
 3. For each PR, bottom up:
-   - Stage only that PR's files and commit them, following the /commit message rules.
+   - Stage only that PR's files and commit them, following the step 1 commit rules.
    - Then `git checkout -b <topic>/<n+1>-<slug>` for the next PR. The remaining changes carry over.
    - If one file has changes for two PRs, write the earlier PR's version by hand and commit it. The later PR gets the final version with `git checkout $ORIG -- <file>`. Prefer file-level seams so this is rare.
 4. On the top branch, `git diff $ORIG` must be empty. If it is not, stop and fix it. Nothing may be lost or added.
@@ -340,8 +342,8 @@ Mark the current PR with `(this PR)`. Update the table in every PR body when the
 
 Tell the user in the terminal, not in the PR body, when a PR has:
 
-- More than about 3 times as many test and story lines as code lines. Often fine, since stories are verbose. It can also mean duplicated fixtures or snapshot tests. Suggest running the refine skill.
-- More than about 1 comment line for every 5 code lines. That usually means comments restate the code. Suggest running the refine skill.
+- More than about 3 times as many test and story lines as code lines. Often fine, since stories are verbose. It can also mean duplicated fixtures or snapshot tests. Suggest running /judge, which flags noise the change added.
+- More than about 1 comment line for every 5 code lines. That usually means comments restate the code. Suggest running /judge, which flags noise the change added.
 
 ### Description
 

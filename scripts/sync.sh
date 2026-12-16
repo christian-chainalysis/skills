@@ -9,7 +9,8 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 
 for dir in "$ROOT"/skills/*/; do
   s=$(basename "$dir")
-  [ -f "$SRC/$s/SKILL.md" ] || { echo "missing: $SRC/$s/SKILL.md" >&2; exit 1; }
+  # A skill the source dropped stays here as its last published copy until someone removes it on purpose.
+  [ -f "$SRC/$s/SKILL.md" ] || { echo "frozen: $s is no longer in the source, so its public copy stays as is" >&2; continue; }
   cp -RL "$SRC/$s/." "$ROOT/skills/$s/"
   find "$ROOT/skills/$s" \( -name .DS_Store -o -name '*.backup' -o -name '__pycache__' \) -exec rm -rf {} +
 done

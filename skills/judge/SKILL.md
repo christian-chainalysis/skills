@@ -69,7 +69,9 @@ If the argument could mean two things, ask one short question. That is the only 
 
 A stack is a chain of PRs where each PR's base branch is the head branch of the PR below it.
 
-First ask GitHub. Run `gh api "repos/<owner>/<repo>/stacks?pull_request=<n>"`. A non-empty result is a linked GitHub stack: its `pull_requests` list is the stack, bottom to top. Use it and skip the chain walk.
+If `pr-context` is on your PATH, run `pr-context <n>` and skip the rest of this paragraph and the chain walk. It prints the stack bottom to top, whether GitHub links it, and each PR's checks and review state.
+
+Otherwise ask GitHub. Run `gh api "repos/<owner>/<repo>/stacks?pull_request=<n>"`. A non-empty result is a linked GitHub stack: its `pull_requests` list is the stack, bottom to top. Use it and skip the chain walk.
 
 An empty result means the PRs are not linked, so follow the chain:
 
@@ -113,6 +115,7 @@ Review the whole stack even if the user pointed at the middle. Order branches de
 8. **Test quality.** Tests that would pass with the change reverted, were deleted or skipped, or mock away the thing under test. Tautological tests, whose expected value is computed the same way the code computes it. Implementation-coupled tests, which would break on an internal rename with no behavior change. Mocks of the repo's own modules, when mocks belong only at system boundaries like external APIs, time, and randomness.
 9. **Repo conventions.** Working code that solves the problem differently from the precedent or breaks a documented `AGENTS.md` rule. The fix is the precedent's pattern, with its file path.
 10. **Reuse.** Reimplementing what the repo already has, or far more complexity than the problem needs.
+11. **Noise the change added.** Comments that restate the code, tests that cannot fail, debug leftovers, and dead code. List them as one finding with each location, and remove them in the fix.
 
 ## Checks
 

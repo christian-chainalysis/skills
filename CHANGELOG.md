@@ -2,6 +2,13 @@
 
 Newest first. Rerun `curl -fsSL christian-chainalysis.github.io/skills/install.sh | sh` to get these.
 
+## 2026-12-16
+
+- judge: flags noise the change added, such as comments that restate the code, tests that cannot fail, debug leftovers, and dead code, as one finding with the fix.
+- judge, approach, explain: use a `pr-context` command to find a PR's stack when one is installed. Without it, they find the stack the same way as before.
+- pr: carries its own commit rules, so it no longer needs the commit skill. When a Jira skill is installed for the repo, it files or finds the ticket before opening the PR.
+- commit, refine, split: no longer updated. Your installed copies keep working.
+
 ## 2026-12-14
 
 - judge: runs in a fresh session and prints the commit it reviewed. A UI bug found only by reading code stays unverified until it is reproduced in a browser or Storybook. It checks the base branch before calling a file deleted, and checks the upstream service before proposing a status code change.
